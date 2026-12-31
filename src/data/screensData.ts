@@ -348,10 +348,15 @@ export const TOOL_SCREENS: Record<ToolScreenData["id"], ToolScreenData> = {
 export interface RagPreset {
   id: string;
   label: string;
+  batch: string;
   question: string;
   normalAnswer: string;
+  normalTruncated?: string;
   industryAnswer: string;
-  industrySource: string;
+  industrySource?: string;
+  industryExactWords?: string;
+  industryBadge?: string;
+  checkResult: string;
   normalMetrics: { chunks: string; tokens: string; cache: string; cost: string; time: string };
   industryMetrics: { chunks: string; tokens: string; cache: string; cost: string; time: string };
   quiz: QuizStripConfig;
@@ -361,14 +366,16 @@ export const RAG_PRESETS: RagPreset[] = [
   {
     id: "sem3",
     label: "Sem 3",
+    batch: "IT 2022-26",
     question: "How many credits are there in sem 3?",
     normalAnswer:
-      "Semester 3 has 24 credits (pulled from mixed chunks across both the 2022-26 and 2025-29 syllabus PDFs with no source tag).",
-    industryAnswer:
-      "For your batch, Semester III has 24 total credits across core theory, lab, and seminar courses.",
-    industrySource: "Source: IT syllabus 2022-26, Semester III table (p. 11)",
-    normalMetrics: { chunks: "4", tokens: "1,840", cache: "0%", cost: "$0.0012", time: "2.1 s" },
-    industryMetrics: { chunks: "5", tokens: "1,520", cache: "68%", cost: "$0.0006", time: "3.7 s" },
+      "Semester III has 22 credits in the 2022–26 syllabus and 22 credits in the 2025–29 syllabus.",
+    industryAnswer: "Semester 3 has 27 credits (IT syllabus 2022-26, page 3).",
+    industrySource: "Source: IT syllabus 2022-26, page 3",
+    industryExactWords: 'Exact words: “Semester total: 27 credits, 800 marks.”',
+    checkResult: "Passed: 1 citation, and every number is in a cited chunk",
+    normalMetrics: { chunks: "4", tokens: "1,698", cache: "0", cost: "$0.00022", time: "2.1 s" },
+    industryMetrics: { chunks: "4", tokens: "2,249", cache: "1,642", cost: "$0.00010", time: "3.7 s" },
     quiz: {
       mode: "quiz",
       label: "Quick quiz",
@@ -388,14 +395,16 @@ export const RAG_PRESETS: RagPreset[] = [
   {
     id: "sem1",
     label: "Semester I",
+    batch: "IT 2025-29",
     question: "How many total credits are in Semester I?",
     normalAnswer:
-      "Semester I has 20 credits (or 22 credits — two conflicting totals appeared without batch tags).",
-    industryAnswer:
-      "Filtered strictly to your selected batch before ranking, the exact Semester I total is returned with its page citation.",
-    industrySource: "Source: Batch-filtered syllabus PDF, Semester I summary",
-    normalMetrics: { chunks: "4", tokens: "1,910", cache: "0%", cost: "$0.0013", time: "2.4 s" },
-    industryMetrics: { chunks: "4", tokens: "1,380", cache: "74%", cost: "$0.0005", time: "3.1 s" },
+      "The context doesn’t show the complete Semester I credit total, so I can’t determine it from the provided information.",
+    industryAnswer: "Semester 1 has 20.5 credits in the IT syllabus 2025-29, page 2.",
+    industrySource: "Source: IT syllabus 2025-29, page 2",
+    industryExactWords: 'Exact words: “Semester total: 20.5 credits, 600 marks.”',
+    checkResult: "Passed: 1 citation, and every number is in a cited chunk",
+    normalMetrics: { chunks: "4", tokens: "1,681", cache: "1,642", cost: "$0.00003", time: "2.1 s" },
+    industryMetrics: { chunks: "4", tokens: "2,245", cache: "1,642", cost: "$0.00010", time: "4.1 s" },
     quiz: {
       mode: "poll",
       label: "Your turn",
@@ -415,14 +424,18 @@ export const RAG_PRESETS: RagPreset[] = [
   {
     id: "copying",
     label: "Copying",
+    batch: "IT 2025-29",
     question: "What is the punishment if I am caught copying in an exam?",
+    normalTruncated:
+      "The provided syllabus context does not specify the punishment for copying in an exam. Check DDU’s examination rules or ask the university",
     normalAnswer:
-      "I don't know. (The punitive action notice is a scanned PDF, so without OCR the text was empty.)",
+      "The provided syllabus context does not specify the punishment for copying in an exam. Check DDU’s examination rules or ask the university administration for the applicable penalty.",
     industryAnswer:
-      "Depending on severity, penalties range from cancellation of the paper to debarment from future examinations under DDU rules.",
-    industrySource: "Source: Punitive action against unfair means (OCR, p. 1)",
-    normalMetrics: { chunks: "4", tokens: "1,120", cache: "0%", cost: "$0.0008", time: "1.9 s" },
-    industryMetrics: { chunks: "5", tokens: "1,640", cache: "52%", cost: "$0.0007", time: "3.4 s" },
+      'The punishment is "To cancel the result in all subject examination in their respective Heads ,& not to permit in the ensuing examination for it" (Punitive action against unfair means in examinations, rule a).',
+    industrySource: "Source: Punitive action against unfair means in examinations, page 1, rule a",
+    checkResult: "Passed: 1 citation, and every number is in a cited chunk",
+    normalMetrics: { chunks: "4", tokens: "1,701", cache: "1,650", cost: "$0.00003", time: "2.3 s" },
+    industryMetrics: { chunks: "4", tokens: "2,296", cache: "1,642", cost: "$0.00012", time: "3.5 s" },
     quiz: {
       mode: "poll",
       label: "Your turn",
@@ -442,13 +455,15 @@ export const RAG_PRESETS: RagPreset[] = [
   {
     id: "library",
     label: "Library fine",
-    question: "What is the late return fine at the DDU library?",
-    normalAnswer: "I don't know. The loaded documents do not specify the exact library fine amount.",
+    batch: "IT 2025-29",
+    question: "What is the library fine per day?",
+    normalAnswer: "The context does not specify the library fine per day.",
     industryAnswer:
-      "I don't know. The loaded Library document does not state a specific late-return fine rate.",
-    industrySource: "Checked: Library.pdf — no matching citation",
-    normalMetrics: { chunks: "4", tokens: "980", cache: "0%", cost: "$0.0007", time: "1.7 s" },
-    industryMetrics: { chunks: "3", tokens: "890", cache: "60%", cost: "$0.0004", time: "2.2 s" },
+      "I don't know. I could not find this in the documents I have. Please ask your department office.",
+    industryBadge: "Not in the documents",
+    checkResult: "Nothing to check, because it did not give an answer",
+    normalMetrics: { chunks: "4", tokens: "1,315", cache: "0", cost: "$0.00017", time: "2.0 s" },
+    industryMetrics: { chunks: "4", tokens: "2,506", cache: "1,642", cost: "$0.00011", time: "3.0 s" },
     quiz: {
       mode: "poll",
       label: "Your turn",
@@ -467,14 +482,16 @@ export const RAG_PRESETS: RagPreset[] = [
   {
     id: "batch",
     label: "Batch not loaded",
-    question: "What are the electives for my batch?",
+    batch: "IT 2024-28",
+    question: "How many total credits are in Semester I?",
     normalAnswer:
-      "Returns electives from another batch silently without noticing your batch isn't loaded.",
+      "The context doesn’t show the complete Semester I credit total, so I can’t determine it from the provided information.",
     industryAnswer:
-      "Documents for your selected batch are not loaded yet. Please choose a loaded batch or load its syllabus first.",
-    industrySource: "Filter check: 0 matching documents for batch",
-    normalMetrics: { chunks: "4", tokens: "1,760", cache: "0%", cost: "$0.0012", time: "2.0 s" },
-    industryMetrics: { chunks: "0", tokens: "140", cache: "0%", cost: "$0.0001", time: "0.4 s" },
+      "I don't have the syllabus for IT 2024-28. The only syllabuses I have are IT 2022-26 and IT 2025-29. Please ask your department office.",
+    industryBadge: "Syllabus not loaded",
+    checkResult: "Nothing to check, because it did not give an answer",
+    normalMetrics: { chunks: "4", tokens: "1,681", cache: "1,642", cost: "$0.00003", time: "1.9 s" },
+    industryMetrics: { chunks: "4", tokens: "2,090", cache: "1,642", cost: "$0.00007", time: "2.8 s" },
     quiz: {
       mode: "poll",
       label: "Your turn",
@@ -491,6 +508,30 @@ export const RAG_PRESETS: RagPreset[] = [
       ],
     },
   },
+];
+
+export const QDRANT_CANDIDATES = [
+  { rank: 1, title: "Semester 3 table", meta: "2022-26, page 3" },
+  { rank: 2, title: "Full Stack Development", meta: "2022-26, page 111" },
+  { rank: 3, title: "Professional Elective Course - 3", meta: "2022-26, page 84" },
+  { rank: 4, title: "Exam rule f", meta: "page 1" },
+  { rank: 5, title: "Semester 7 table", meta: "2022-26, page 5" },
+  { rank: 6, title: "Semester 2 table", meta: "2022-26, page 2" },
+  { rank: 7, title: "Exam rule e", meta: "page 1" },
+  { rank: 8, title: "Communication Systems", meta: "2022-26, page 3" },
+];
+
+export const RERANKER_KEPT = [
+  { title: "Semester 3 table", search: 1, rerank: 1, combined: 1, score: "0.7232" },
+  { title: "Professional Elective Course - 3", search: 3, rerank: 5, combined: 2, score: "0.1538" },
+  { title: "Semester 2 table", search: 6, rerank: 4, combined: 3, score: "0.1603" },
+  { title: "Semester 7 table", search: 5, rerank: 8, combined: 4, score: "0.0851" },
+];
+
+export const RERANKER_DROPPED = [
+  { title: "Semester 4 table", search: 13, rerank: 2, combined: 5, score: "0.2376" },
+  { title: "Full Stack Development", search: 2, rerank: 16, combined: 6, score: "0.0129" },
+  { title: "Semester 1 table", search: 16, rerank: 3, combined: 7, score: "0.1987" },
 ];
 
 export const RAG_BREAK_STAGES: Record<

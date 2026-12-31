@@ -379,11 +379,25 @@ html:has([data-fit-screen]) {
   }
 }
 
+@keyframes v3-dash-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.v3-flow-dash {
+  animation: v3-dash-flow 1.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v3-appear,
   .v3-from,
   .v3-right,
-  .v3-cursor {
+  .v3-cursor,
+  .v3-flow-dash {
     animation: none !important;
   }
   .v3-node {
